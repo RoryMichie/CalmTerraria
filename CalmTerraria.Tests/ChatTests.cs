@@ -76,7 +76,7 @@ public class ChatAndRingTests
     {
         var (ui, screen, _, _) = Make();
         screen.Open();
-        ui.Expect("Carried list Acorn, 5 alt i");
+        ui.Expect("Carried list Acorn, 5. 1 of 1 alt i");
         ui.Press("shift+tab");
         ui.Expect("World");
         Assert.False(screen.IsOpen);

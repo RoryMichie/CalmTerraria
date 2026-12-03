@@ -7,9 +7,15 @@ namespace CalmTerraria.Pack;
 /// <param name="Slot">The game's slot, for acting on the stack.</param>
 /// <param name="Equippable">Armour or an accessory: Enter wears it.</param>
 /// <param name="Where">For a stack in one of the game's special
-/// slots, which it is: "coin slot", "ammo slot". Null in the main
-/// inventory.</param>
-public sealed record PackStack(int Slot, string Name, int Count, bool Equippable, string? Where = null);
+/// slots, which it is: "coin slot", "ammo slot", <see cref="Trash"/>.
+/// Null in the main inventory.</param>
+public sealed record PackStack(int Slot, string Name, int Count, bool Equippable, string? Where = null)
+{
+    /// <summary>Where the thrown-away item is. Its slot is not one
+    /// the pack's other actions take: it can only be described and
+    /// taken back out.</summary>
+    public const string Trash = "trash slot";
+}
 
 public enum UseResult { Started, Paused, Busy, NotUsable }
 
@@ -33,6 +39,10 @@ public interface IPack
     bool Equip(int slot);
 
     void Trash(int slot);
+
+    /// <summary>Take what is in the trash back into the inventory.
+    /// False when there is no room for it.</summary>
+    bool Restore();
 
     /// <summary>What the game's tooltip says about the stack, without
     /// its name.</summary>
@@ -78,10 +88,12 @@ public sealed partial class PackLine : Element
 
     // The description is part of the line's own text, after a full
     // stop so the two are heard as two: a field of its own would be
-    // read after everything the list says of itself.
+    // read after everything the list says of itself. It ends in a
+    // full stop of its own, since the line's place follows it: "Acorn,
+    // 5. 1 of 4", not a count run into a place.
     [Field]
     public string Value => (Count > 1 ? $"{Name}, {Count}" : Name) + (Where == null ? "" : $", {Where}")
-        + (About.Length > 0 ? ". " + About : "");
+        + (About.Length > 0 ? ". " + About.TrimEnd('.') : "") + ".";
 
     /// <summary>What the game says about the item, read after it
     /// each time the line is landed on.</summary>
@@ -123,9 +135,9 @@ internal sealed class StackLines
     public IReadOnlyList<PackLine> Lines()
     {
         // The main inventory by name. After it, what is in the game's
-        // coin and ammunition slots, in the game's own order: kept
-        // apart and at the end, since it is there to be spent and
-        // fired, not looked through.
+        // coin and ammunition slots and then its trash, in the game's
+        // own order: kept apart and at the end, since it is there to
+        // be spent and fired, not looked through.
         var groups = _stacks()
             .GroupBy(stack => (stack.Name, stack.Where))
             .OrderBy(group => group.Key.Where == null ? 0 : 1)
@@ -224,7 +236,10 @@ internal static class ItemKeys
 /// anything else - Space always holds, Delete trashes one stack, a
 /// digit puts it in that hotbar slot, F1 describes it. While a chest
 /// is open, Enter puts the item in the chest; in a shop, Enter sells
-/// it.</summary>
+/// it. The coin slots, the ammunition slots and the trash follow the
+/// main inventory, and each is counted by itself: the main
+/// inventory's "3 of 12" is the same whatever is in them. On what is
+/// in the trash, Enter takes it back out.</summary>
 public sealed class PackList : ListBox<PackLine>
 {
     private readonly IPack _pack;
@@ -237,7 +252,7 @@ public sealed class PackList : ListBox<PackLine>
     /// <param name="storage">The chests near the character as one
     /// store: Shift+Enter puts the item away in it.</param>
     public PackList(IWidgetContainer parent, IPack pack, IChest? chest = null, IShop? shop = null, IChest? storage = null)
-        : base(parent, pack.FreeSlots == 0 ? "Carried, full" : "Carried", Array.Empty<PackLine>())
+        : base(parent, pack.FreeSlots == 0 ? "Carried, full" : "Carried", Array.Empty<PackLine>(), numbered: true)
     {
         _pack = pack;
         _chest = chest;
@@ -246,16 +261,61 @@ public sealed class PackList : ListBox<PackLine>
         BindItems(new StackLines(pack.Stacks, pack.Describe).Lines);
     }
 
+    /// <summary>The place among the lines of the same kind: the main
+    /// inventory, the coin slots, the ammunition slots. The trash is
+    /// one slot, with no place to say.</summary>
+    protected override Position? PositionOf(IReadOnlyList<PackLine> items, int index)
+    {
+        var where = items[index].Where;
+        if (where == PackStack.Trash)
+            return null;
+        var first = index;
+        while (first > 0 && items[first - 1].Where == where)
+            first--;
+        var last = index;
+        while (last + 1 < items.Count && items[last + 1].Where == where)
+            last++;
+        return new Position(index - first, last - first + 1);
+    }
+
     public override bool ReservesKey(KeyCombo combo) =>
         (!combo.HasModifier && (combo.Key == Key.Delete || combo.Key == Key.Space || combo.Key == Key.Enter))
         || (_storage != null && combo == Store)
         || ItemKeys.Reserves(combo) || base.ReservesKey(combo);
+
+    /// <summary>The keys on what is in the trash: Enter takes it out,
+    /// F1 describes it, and everything else that acts on an item says
+    /// why it did not.</summary>
+    private bool OnTrash(in InputEvent input)
+    {
+        if (input.Is(ItemKeys.Describe))
+        {
+            Announce(ItemKeys.Said(_pack.Describe(Items[SelectedIndex].Stacks[^1].Slot)));
+            return true;
+        }
+        if (input.Kind == InputKind.Activate)
+        {
+            // The line leaves for its place in the alphabet, where
+            // the cursor is not.
+            Announce(_pack.Restore() ? "Taken out of the trash." : "No room in the inventory.");
+            return true;
+        }
+        if (input.Is(Store) || input.Is(Key.Delete) || input.IsChar(' ') || input.IsChar('[') || input.IsChar(']')
+            || ItemKeys.Hotbar(input) >= 0)
+        {
+            Announce("In the trash. Enter takes it out.");
+            return true;
+        }
+        return base.OnInput(input);
+    }
 
     protected override bool OnInput(in InputEvent input)
     {
         if (Items.Count == 0)
             return base.OnInput(input);
         var line = Items[SelectedIndex];
+        if (line.Where == PackStack.Trash)
+            return OnTrash(input);
         if (_storage != null && input.Is(Store))
         {
             var storage = _storage;
@@ -428,7 +488,7 @@ public sealed class ChestList : ListBox<PackLine>
     private readonly IPack? _pack;
 
     public ChestList(IWidgetContainer parent, IChest chest, IPack? pack = null)
-        : base(parent, chest.Name, Array.Empty<PackLine>())
+        : base(parent, chest.Name, Array.Empty<PackLine>(), numbered: true)
     {
         _chest = chest;
         _pack = pack;

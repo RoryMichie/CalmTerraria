@@ -291,7 +291,13 @@ Settings. These are the same in the classic key layout.
   coin and ammunition slots kept apart at the end and marked -
   "Silver Coin, 40, coin slot", "Wooden Arrow, 99, ammo slot". Arrows
   in the main inventory are their own line, in their place in the
-  alphabet. Enter wears what can be worn and holds anything else.
+  alphabet. Each line ends with its place, "3 of 12", and the main
+  inventory, the coin slots and the ammunition slots are each counted
+  by themselves: the first coin is "1 of 2" if there are two kinds of
+  coin, whatever else is carried. What was last trashed is the very
+  last line, marked "trash slot", with no place said; Enter on it
+  takes it back out, and until then nothing else can be done with it
+  but F1. Enter wears what can be worn and holds anything else.
   Space always holds. Delete trashes one stack. Typing letters jumps
   to an item by name. A digit, 1 to 0, puts the item in that hotbar
   slot and what was there takes its place. F1 reads the item's
@@ -311,8 +317,8 @@ Settings. These are the same in the classic key layout.
 Opening a chest in the world (right bracket on it), or a piggy bank or
 safe, brings the same screen with two tab stops in front:
 
-- The chest's contents, as a list named for the chest. Enter takes
-  all of the item. A digit takes it straight to that hotbar slot,
+- The chest's contents, as a list named for the chest, each line
+  ending with its place. Enter takes all of the item. A digit takes it straight to that hotbar slot,
   and what was there goes to the inventory; with no room for it,
   nothing moves and that is said. F1 reads the description. The
   brackets work here too: one of the item comes out to be used or

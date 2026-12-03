@@ -17,6 +17,10 @@ internal sealed class TerrariaPack : IPack
     private const int Slots = 58;
     private const int HotbarSlots = 10;
 
+    /// <summary>The trash is not in the inventory's array: this
+    /// stands for it wherever a slot is asked for.</summary>
+    private const int TrashSlot = 1000;
+
     private static Player Player => Main.LocalPlayer;
 
     public int FreeSlots
@@ -42,6 +46,9 @@ internal sealed class TerrariaPack : IPack
                 stacks.Add(new PackStack(slot, item.AffixName(), item.stack, Wearable(item),
                     slot >= 54 ? "ammo slot" : slot >= 50 ? "coin slot" : null));
         }
+        var trash = Player.trashItem;
+        if (!trash.IsAir)
+            stacks.Add(new PackStack(TrashSlot, trash.AffixName(), trash.stack, false, PackStack.Trash));
         return stacks;
     }
 
@@ -61,10 +68,10 @@ internal sealed class TerrariaPack : IPack
 
     public string Describe(int slot)
     {
-        var item = Player.inventory[slot];
+        var item = slot == TrashSlot ? Player.trashItem : Player.inventory[slot];
         var about = ItemText.Describe(item);
         // With a shop open, what it would fetch comes first.
-        if (!TerrariaShop.IsOpen || item.IsAir)
+        if (!TerrariaShop.IsOpen || item.IsAir || slot == TrashSlot)
             return about;
         return about.Length > 0 ? $"{Worth(item)} {about}" : Worth(item);
     }
@@ -146,6 +153,24 @@ internal sealed class TerrariaPack : IPack
         player.inventory[slot].TurnToAir();
         SoundEngine.PlaySound(SoundID.Grab);
         Recipe.FindRecipes();
+    }
+
+    public bool Restore()
+    {
+        var player = Player;
+        var trash = player.trashItem;
+        if (trash.IsAir)
+            return false;
+        var count = trash.stack;
+        trash.position = player.Center;
+        // What did not fit stays in the trash.
+        var left = player.GetItem(Main.myPlayer, trash, GetItemSettings.InventoryUIToInventorySettings);
+        player.trashItem = left;
+        if (!left.IsAir && left.stack >= count)
+            return false;
+        SoundEngine.PlaySound(SoundID.Grab);
+        Recipe.FindRecipes();
+        return true;
     }
 
     private static readonly string[] MiscNames = { "Pet", "Light pet", "Minecart", "Mount", "Hook" };
