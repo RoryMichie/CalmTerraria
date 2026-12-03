@@ -107,13 +107,13 @@ public class PackScreenTests
     public void OpensOnTheInventoryAlphabeticalWithStacksMerged()
     {
         var (ui, _, _) = Open();
-        ui.Expect("Carried list Acorn, 5. 1 of 4 alt i");
+        ui.Expect("Carried list Acorn, 5, 1 of 4 alt i");
         ui.Press("down");
-        ui.Expect("Copper Helmet. 7 melee damage. Material. 2 of 4");
+        ui.Expect("Copper Helmet. 7 melee damage. Material, 2 of 4");
         ui.Press("down");
-        ui.Expect("Copper Pickaxe. 7 melee damage. Material. 3 of 4");
+        ui.Expect("Copper Pickaxe. 7 melee damage. Material, 3 of 4");
         ui.Press("down");
-        ui.Expect("Wood, 347. 7 melee damage. Material. 4 of 4");
+        ui.Expect("Wood, 347. 7 melee damage. Material, 4 of 4");
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public class PackScreenTests
         var (ui, pack, _) = Open();
         ui.Press("down");
         ui.Press("enter");
-        ui.Expect("Equipped.", "Copper Pickaxe. 7 melee damage. Material. 2 of 3");
+        ui.Expect("Equipped.", "Copper Pickaxe. 7 melee damage. Material, 2 of 3");
         Assert.Equal("Copper Helmet", pack.Worn[0].Item);
     }
 
@@ -163,7 +163,7 @@ public class PackScreenTests
         var (ui, pack, _) = Open();
         ui.Press("end");
         ui.Press("delete");
-        ui.Expect("Trashed.", "Wood, 300. 7 melee damage. Material.");
+        ui.Expect("Trashed.", "Wood, 300. 7 melee damage. Material,");
         Assert.Single(pack.Inventory, s => s.Name == "Wood");
     }
 
@@ -266,15 +266,15 @@ public class PackScreenTests
             .Add("Wooden Arrow", 12)
             .Add("Zebra Statue")
             .Add("Acorn", 5));
-        ui.Expect("Carried list Acorn, 5. 1 of 3 alt i");
+        ui.Expect("Carried list Acorn, 5, 1 of 3 alt i");
         ui.Press("down");
-        ui.Expect("Wooden Arrow, 12. 7 melee damage. Material. 2 of 3");
+        ui.Expect("Wooden Arrow, 12. 7 melee damage. Material, 2 of 3");
         ui.Press("down");
-        ui.Expect("Zebra Statue. 7 melee damage. Material. 3 of 3");
+        ui.Expect("Zebra Statue. 7 melee damage. Material, 3 of 3");
         ui.Press("down");
-        ui.Expect("Silver Coin, 40, coin slot. 7 melee damage. Material. 1 of 1");
+        ui.Expect("Silver Coin, 40, coin slot. 7 melee damage. Material, 1 of 1");
         ui.Press("down");
-        ui.Expect("Wooden Arrow, 99, ammo slot. 7 melee damage. Material. 1 of 1");
+        ui.Expect("Wooden Arrow, 99, ammo slot. 7 melee damage. Material, 1 of 1");
     }
 
     [Fact]
@@ -286,15 +286,15 @@ public class PackScreenTests
             .Add("Wooden Arrow", 99, where: "ammo slot")
             .Add("Acorn", 5)
             .Add("Wood", 30));
-        ui.Expect("Carried list Acorn, 5. 1 of 2 alt i");
+        ui.Expect("Carried list Acorn, 5, 1 of 2 alt i");
         ui.Press("down");
-        ui.Expect("Wood, 30. 7 melee damage. Material. 2 of 2");
+        ui.Expect("Wood, 30. 7 melee damage. Material, 2 of 2");
         ui.Press("down");
-        ui.Expect("Copper Coin, 12, coin slot. 7 melee damage. Material. 1 of 2");
+        ui.Expect("Copper Coin, 12, coin slot. 7 melee damage. Material, 1 of 2");
         ui.Press("down");
-        ui.Expect("Silver Coin, 40, coin slot. 7 melee damage. Material. 2 of 2");
+        ui.Expect("Silver Coin, 40, coin slot. 7 melee damage. Material, 2 of 2");
         ui.Press("down");
-        ui.Expect("Wooden Arrow, 99, ammo slot. 7 melee damage. Material. 1 of 1");
+        ui.Expect("Wooden Arrow, 99, ammo slot. 7 melee damage. Material, 1 of 1");
     }
 
     [Fact]
@@ -303,9 +303,9 @@ public class PackScreenTests
         var (ui, pack, _) = Open(p => p.Add("Wood", 30).Add("Zebra Statue"));
         ui.Drain();
         ui.Press("delete");
-        ui.Expect("Trashed.", "Zebra Statue. 7 melee damage. Material. 1 of 1");
+        ui.Expect("Trashed.", "Zebra Statue. 7 melee damage. Material, 1 of 1");
         ui.Press("down");
-        ui.Expect("Wood, 30, trash slot. 7 melee damage. Material.");
+        ui.Expect("Wood, 30, trash slot. 7 melee damage. Material");
         ui.Press("f1");
         ui.Expect("7 melee damage. Material");
         ui.Press("delete");
@@ -314,7 +314,7 @@ public class PackScreenTests
         ui.Expect("In the trash. Enter takes it out.");
         Assert.Empty(pack.Hotbarred);
         ui.Press("enter");
-        ui.Expect("Taken out of the trash.", "Zebra Statue. 7 melee damage. Material. 2 of 2");
+        ui.Expect("Taken out of the trash.", "Zebra Statue. 7 melee damage. Material, 2 of 2");
         Assert.Null(pack.Trashed);
         Assert.Contains(pack.Inventory, s => s.Name == "Wood" && s.Count == 30);
     }
@@ -338,7 +338,7 @@ public class PackScreenTests
         var ui = new TestApp();
         var pack = new FakePack { FreeSlots = 0 }.Add("Acorn", 5);
         new PackScreen(ui.App, pack, () => { }).Open();
-        ui.Expect("Carried, full list Acorn, 5. 1 of 1 alt i");
+        ui.Expect("Carried, full list Acorn, 5, 1 of 1 alt i");
     }
 
     [Fact]

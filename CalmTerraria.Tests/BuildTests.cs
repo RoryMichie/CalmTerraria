@@ -69,6 +69,6 @@ public class BuildListTests
         var build = new FakeBuild();
         build.Jobs.Clear();
         new PackScreen(ui.App, new FakePack().Add("Acorn", 5), () => { }).Open(build: build);
-        ui.Expect("Carried list Acorn, 5. 1 of 1 alt i");
+        ui.Expect("Carried list Acorn, 5, 1 of 1 alt i");
     }
 }

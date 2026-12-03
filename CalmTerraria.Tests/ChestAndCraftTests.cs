@@ -117,7 +117,7 @@ public class ChestTests
     public void OpensOnTheChestWithStacksMerged()
     {
         var (ui, _, _) = Open();
-        ui.Expect("Chest list Gold Bar, 15. Material. 1 of 2");
+        ui.Expect("Chest list Gold Bar, 15. Material, 1 of 2");
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public class ChestTests
         ui.Press("tab");
         ui.Expect("Chest actions list Loot all");
         ui.Press("tab");
-        ui.Expect("Carried list Acorn, 5. 1 of 2 alt i");
+        ui.Expect("Carried list Acorn, 5, 1 of 2 alt i");
         ui.Press("tab");
         ui.Expect("Equipment list Head, empty alt e");
     }
@@ -141,7 +141,7 @@ public class ChestTests
         ui.Press("enter");
         ui.Drain();
         ui.Press("enter");
-        ui.Expect("Taken.", "Chest list Spear. Material. 1 of 1");
+        ui.Expect("Taken.", "Chest list Spear. Material, 1 of 1");
         Assert.Equal(15, pack.Inventory.Where(s => s.Name == "Gold Bar").Sum(s => s.Count));
         Assert.Single(chest.Contents);
     }
@@ -294,7 +294,7 @@ public class ChestTests
         ui.Press("enter");
         ui.ExpectNoSpeech();
         ui.Press("tab");
-        ui.Expect("Carried list Acorn, 5. 1 of 1 alt i");
+        ui.Expect("Carried list Acorn, 5, 1 of 1 alt i");
     }
 
     [Fact]

@@ -89,11 +89,12 @@ public sealed partial class PackLine : Element
     // The description is part of the line's own text, after a full
     // stop so the two are heard as two: a field of its own would be
     // read after everything the list says of itself. It ends in a
-    // full stop of its own, since the line's place follows it: "Acorn,
-    // 5. 1 of 4", not a count run into a place.
+    // comma, since the line's place follows it: "Acorn, 5, 1 of 4",
+    // not a count run into a place. What is in the trash has no place
+    // and so no comma.
     [Field]
     public string Value => (Count > 1 ? $"{Name}, {Count}" : Name) + (Where == null ? "" : $", {Where}")
-        + (About.Length > 0 ? ". " + About.TrimEnd('.') : "") + ".";
+        + (About.Length > 0 ? ". " + About : "") + (Where == PackStack.Trash ? "" : ",");
 
     /// <summary>What the game says about the item, read after it
     /// each time the line is landed on.</summary>

@@ -18,9 +18,9 @@ public class StorageTests
     public void StorageComesAfterTheInventoryThenWhatCanBeDoneWithIt()
     {
         var (ui, _, _) = Open();
-        ui.Expect("Carried list Acorn, 5. 1 of 2 alt i");
+        ui.Expect("Carried list Acorn, 5, 1 of 2 alt i");
         ui.Press("tab");
-        ui.Expect("Chest list Gold Bar, 15. Material. 1 of 2 alt s");
+        ui.Expect("Chest list Gold Bar, 15. Material, 1 of 2 alt s");
         ui.Press("tab");
         ui.Expect("Storage actions list Quick stack");
         ui.Press("tab");
@@ -93,7 +93,7 @@ public class StorageTests
         ui.Drain();
         ui.Press("tab");
         ui.Press("tab");
-        ui.Expect("Carried list Acorn, 5. 1 of 1 alt i");
+        ui.Expect("Carried list Acorn, 5, 1 of 1 alt i");
         ui.Press("tab");
         ui.Expect("Equipment list Head, empty alt e");
     }
